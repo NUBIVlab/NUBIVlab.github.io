@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="title" content="D4: Dense Depth from Differential Defocus">
+  <meta name="description" content="D4 produces state-of-the-art dense metric depth from a pair of differentially defocused images by combining physics-based depth from differential defocus with a lightweight data-driven depth prior.">
+  <meta name="keywords" content="depth from defocus, differential defocus, metric depth estimation, computational imaging, computer vision">
+  <meta name="author" content="Tianao Li, Mairui Li, Hongyu Wen, Praneeth Chakravarthula, Qi Guo, Emma Alexander">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="D4: Dense Depth from Differential Defocus">
+  <meta property="og:description" content="State-of-the-art dense metric depth from a pair of differentially defocused images.">
+  <meta property="og:url" content="https://nubivlab.github.io/D4/">
+  <meta property="og:image" content="https://nubivlab.github.io/D4/static/images/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="D4: Dense Depth from Differential Defocus">
+  <meta name="twitter:image" content="https://nubivlab.github.io/D4/static/images/teaser.png">
+
+  <meta name="citation_title" content="D4: Dense Depth from Differential Defocus">
+  <meta name="citation_author" content="Li, Tianao">
+  <meta name="citation_author" content="Li, Mairui">
+  <meta name="citation_author" content="Wen, Hongyu">
+  <meta name="citation_author" content="Chakravarthula, Praneeth">
+  <meta name="citation_author" content="Guo, Qi">
+  <meta name="citation_author" content="Alexander, Emma">
+  <meta name="citation_publication_date" content="2026">
+
+  <title>D⁴: Dense Depth from Differential Defocus</title>
+
+  <link rel="icon" href="//common.northwestern.edu/favicon.ico">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, chtml: { scale: 1.0 } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+
+  <style>
+    .figure-block img { width: 100%; height: auto; display: block; }
+    .figure-block .caption { margin-top: 1rem; text-align: justify !important; text-align-last: left; hyphens: auto; }
+    .teaser .caption { font-size: 1.125rem !important; }
+    #abstract .content p { font-size: 1.03rem; }
+    .results-stack img + img { margin-top: 0.5rem; }
+    .result-item + .result-item { margin-top: 3rem; }
+    .table-caption { margin-bottom: 0.75rem; text-align: justify; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.results-table { border-collapse: collapse; margin: 0 auto; font-size: 0.82rem; font-variant-numeric: tabular-nums; background: #fff; white-space: nowrap; }
+    table.results-table th, table.results-table td { padding: 0.3rem 0.45rem; text-align: center; vertical-align: middle; color: #1f2937; }
+    table.results-table thead th { font-weight: 700; border-bottom: 1px solid #9ca3af; }
+    table.results-table thead tr:first-child th { border-top: 2px solid #374151; }
+    table.results-table thead tr.sub th { border-bottom: 1px solid #374151; }
+    table.results-table thead th.span { border-bottom: 1px solid #9ca3af; }
+    table.results-table tbody tr:last-child td, table.results-table tbody tr:last-child th { border-bottom: 2px solid #374151; }
+    table.results-table tr.group-start td, table.results-table tr.group-start th { border-top: 1px solid #374151; }
+    table.results-table td.method { text-align: left; }
+    table.results-table tr.ours td.method { font-weight: 700; }
+    table.results-table td.best { font-weight: 700; }
+    table.results-table td.second { text-decoration: underline; }
+    table.results-table th.group { width: 1.6rem; padding: 0; font-size: 0.78rem; }
+    table.results-table th.group span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+    .affiliations { margin-top: 0.4rem; }
+    .venue { margin-top: 0.6rem; font-weight: 600; font-style: italic; }
+    .publication-title { font-size: 2.5rem !important; }
+    @media screen and (min-width: 1024px) {
+      .publication-title { white-space: nowrap; }
+    }
+    @media screen and (max-width: 768px) {
+      .publication-title { font-size: 1.8rem !important; }
+    }
+    .button.is-coming-soon { margin: 8px 4px; cursor: default; opacity: 0.55; pointer-events: none; }
+
+    /* Interactive comparison */
+    .demo-controls { max-width: 920px; margin: 1.25rem auto 0; }
+    .demo-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.45rem; }
+    .demo-label { flex: 0 0 3.2rem; font-weight: 700; text-align: right; color: #363636; }
+    .demo-pills { display: flex; flex-wrap: nowrap; gap: 0.3rem; overflow-x: auto; scrollbar-width: thin; padding: 2px; min-width: 0; }
+    .demo-pill { flex: 0 0 auto; white-space: nowrap; font: inherit; font-size: 0.85rem; line-height: 1.2; padding: 0.28rem 0.62rem; border: 1px solid #dbdbdb; border-radius: 999px; background: #fff; color: #363636; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+    .demo-pill:hover { border-color: #8a8a8a; }
+    .demo-pill:focus-visible { outline: 2px solid #3273dc; outline-offset: 2px; }
+    .demo-pill.is-active { background: #363636; border-color: #363636; color: #fff; }
+    .demo-view { position: relative; width: 70%; max-width: 720px; margin: 0 auto; }
+    .compare { position: relative; width: 100%; aspect-ratio: 650 / 482; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; background: #f5f5f5; }
+    .compare img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+    .compare-tag { position: absolute; top: 0.6rem; padding: 0.15rem 0.55rem; border-radius: 4px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.9rem; font-weight: 600; pointer-events: none; z-index: 2; }
+    .compare-tag.left { left: 0.6rem; }
+    .compare-tag.right { right: 0.6rem; }
+    .compare-handle { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); z-index: 3; outline: none; }
+    .compare-knob { position: absolute; top: 50%; left: 50%; width: 2.4rem; height: 2.4rem; margin: -1.2rem 0 0 -1.2rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; color: #363636; font-size: 0.95rem; }
+    .compare-handle:focus-visible .compare-knob { box-shadow: 0 0 0 3px #3273dc; }
+    /* Hangs right of the centered image. In the 130x482 colorbar PNGs the bar's frame spans rows 14-468 (455 px),
+       so scale by 482/455 and shift up by 14/455 of the image height to make the frame match the image's top and bottom. */
+    .demo-colorbar { position: absolute; left: 100%; top: -3.0769%; height: 105.934%; width: auto; max-width: none; }
+    #demo .caption { max-width: 920px; margin: 1rem auto 0; text-align: justify; text-align-last: left; hyphens: auto; }
+    @media screen and (max-width: 768px) {
+      .demo-view { width: 78%; }
+      .demo-label { flex: 0 0 2.6rem; font-size: 0.85rem; }
+      .demo-pill { font-size: 0.8rem; padding: 0.25rem 0.55rem; }
+      .compare-tag { font-size: 0.75rem; top: 0.4rem; }
+      .compare-knob { width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">\(\mathbf{D^4}\): Dense Depth from Differential Defocus</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://lukeli0425.github.io/" target="_blank">Tianao Li</a><sup>1,5</sup>,</span>
+              <span class="author-block">Mairui Li<sup>2</sup>,</span>
+              <span class="author-block"><a href="https://hermera.github.io/" target="_blank">Hongyu Wen</a><sup>3</sup>,</span>
+              <span class="author-block"><a href="https://www.cs.unc.edu/~cpk/" target="_blank">Praneeth Chakravarthula</a><sup>2</sup>,</span>
+              <span class="author-block"><a href="https://www.qiguo.org" target="_blank">Qi Guo</a><sup>4</sup>,</span>
+              <span class="author-block"><a href="https://www.alexander.vision/emma" target="_blank">Emma Alexander</a><sup>1,5</sup></span>
+            </div>
+
+            <div class="is-size-5 publication-authors affiliations">
+              <span class="author-block"><sup>1</sup>Northwestern University,</span>
+              <span class="author-block"><sup>2</sup>UNC Chapel Hill,</span>
+              <span class="author-block"><sup>3</sup>Princeton University,</span>
+              <span class="author-block"><sup>4</sup>Purdue University,</span>
+              <span class="author-block"><sup>5</sup>NSF-Simons AI Institute for the Sky (SkAI)</span>
+            </div>
+
+            <div class="is-size-5 publication-authors venue">arXiv preprint<span style="font-style: normal">, 2026</span></div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <!-- TODO: link the paper PDF and arXiv page once the paper is on arXiv -->
+                <span class="link-block">
+                  <span class="external-link button is-normal is-rounded is-dark is-coming-soon" aria-disabled="true">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                    <span>Paper (coming soon)</span>
+                  </span>
+                </span>
+                <span class="link-block">
+                  <span class="external-link button is-normal is-rounded is-dark is-coming-soon" aria-disabled="true">
+                    <span class="icon"><i class="ai ai-arxiv"></i></span>
+                    <span>arXiv (coming soon)</span>
+                  </span>
+                </span>
+                <!-- TODO: link the code repository once it is released -->
+                <span class="link-block">
+                  <span class="external-link button is-normal is-rounded is-dark is-coming-soon" aria-disabled="true">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code (coming soon)</span>
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser -->
+  <section class="hero teaser">
+    <div class="container is-max-widescreen">
+      <div class="hero-body figure-block">
+        <img src="static/images/teaser.png" alt="(a) Depth and relative error maps of D4, Focal Split, FOSSA, LingBot-Depth, and DA3 metric on a ZEDD scene. (b) AbsRel versus inference time on ZEDD for all compared methods.">
+        <h2 class="subtitle caption">
+          <b>\(\mathbf{D^4}\) generates dense depth from differential defocus.</b>
+          (a) Our method combines the advantages of physics- and data-driven depth prediction, outperforming SOTA dense metric depth estimation methods across several categories: network-free (Focal Split), defocus-based networks (FOSSA), depth refinement networks (LingBot-Depth), and monocular prediction networks (DA3).
+          (b) \(\mathbf{D^4}\) shows strong zero-shot generalization to the real-world ZEDD dataset, with SOTA accuracy and high computational efficiency.
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light" id="abstract">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Depth from differential defocus (DfDD) is a physics-based depth estimation technique featuring high efficiency and simple optics.
+              However, depth from defocus relies on scene texture, and existing DfDD methods produce sparse, noisy metric depth maps that lead to low accuracy when directly combined with existing depth refinement methods.
+              In this work, we present <b>Dense Depth from Differential Defocus (\(\mathbf{D^4}\))</b>, a novel framework producing SOTA dense metric depth from a physics-based initialization and a data-driven depth prior.
+              We combine an improved DfDD confidence equation with a physics-augmented lightweight network.
+              Specifically, our network embeds DfDD's confidence-weighted depth map, augments a compressed ViT encoder with optics-conditioned frame-pair attention, and decodes depth with a DfDD-prompted head.
+              We train for robustness to novel optics via on-the-fly approximate rendering and demonstrate zero-shot generalization across simulated and real-world datasets, including top-ranked performance on the real-world ZEDD benchmark.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive demo -->
+  <section class="section" id="demo">
+    <div class="container is-max-widescreen">
+      <h2 class="title is-3 has-text-centered">Interactive Demo</h2>
+      <div class="demo-view">
+        <div class="compare" id="demo-compare">
+          <img id="demo-img-right" alt="" draggable="false">
+          <img id="demo-img-left" alt="" draggable="false">
+          <span class="compare-tag left" id="demo-tag-left"></span>
+          <span class="compare-tag right" id="demo-tag-right"></span>
+          <div class="compare-handle" id="demo-handle" role="slider" tabindex="0" aria-label="Divider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="compare-knob"><i class="fas fa-arrows-alt-h"></i></span>
+          </div>
+        </div>
+        <img class="demo-colorbar" id="demo-colorbar" alt="Depth color scale in meters">
+      </div>
+      <p class="caption">
+        <b>Drag the line to compare any two depth maps</b> on real-world scenes from the ZEDD validation split.
+      </p>
+      <div class="demo-controls">
+        <div class="demo-row">
+          <span class="demo-label">Scene</span>
+          <div class="demo-pills" id="demo-scenes" role="group" aria-label="Scene">
+            <button type="button" class="demo-pill" data-scene="2">Stairs</button>
+            <button type="button" class="demo-pill" data-scene="4">Lounge</button>
+            <button type="button" class="demo-pill" data-scene="9">Auditorium</button>
+            <button type="button" class="demo-pill" data-scene="16">Doorway</button>
+            <button type="button" class="demo-pill" data-scene="18">Printer</button>
+            <button type="button" class="demo-pill" data-scene="19">Fig tree</button>
+            <button type="button" class="demo-pill" data-scene="20">Plant</button>
+            <button type="button" class="demo-pill" data-scene="24">Armchair</button>
+            <button type="button" class="demo-pill" data-scene="43">Lecture hall</button>
+            <button type="button" class="demo-pill" data-scene="44">Lamps</button>
+          </div>
+        </div>
+        <div class="demo-row">
+          <span class="demo-label">Left</span>
+          <div class="demo-pills" id="demo-left" role="group" aria-label="Left image">
+            <button type="button" class="demo-pill" data-method="focal_split">Focal Split</button>
+            <button type="button" class="demo-pill" data-method="da3">DA3-metric</button>
+            <button type="button" class="demo-pill" data-method="lingbot-depth">LingBot-Depth</button>
+            <button type="button" class="demo-pill" data-method="fossa">FOSSA</button>
+            <button type="button" class="demo-pill" data-method="d4">\(\mathbf{D^4}\)</button>
+            <button type="button" class="demo-pill" data-method="gt">Ground truth</button>
+          </div>
+        </div>
+        <div class="demo-row">
+          <span class="demo-label">Right</span>
+          <div class="demo-pills" id="demo-right" role="group" aria-label="Right image">
+            <button type="button" class="demo-pill" data-method="focal_split">Focal Split</button>
+            <button type="button" class="demo-pill" data-method="da3">DA3-metric</button>
+            <button type="button" class="demo-pill" data-method="lingbot-depth">LingBot-Depth</button>
+            <button type="button" class="demo-pill" data-method="fossa">FOSSA</button>
+            <button type="button" class="demo-pill" data-method="d4">\(\mathbf{D^4}\)</button>
+            <button type="button" class="demo-pill" data-method="gt">Ground truth</button>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          var DIR = 'static/images/demo/';
+          var LABELS = { focal_split: 'Focal Split', da3: 'DA3-metric', 'lingbot-depth': 'LingBot-Depth',
+                         fossa: 'FOSSA', d4: '\\(\\mathbf{D^4}\\)', gt: 'Ground truth' };
+          var state = { scene: '43', left: 'focal_split', right: 'd4', pos: 50 };
+
+          var compare = document.getElementById('demo-compare');
+          var imgL = document.getElementById('demo-img-left');
+          var imgR = document.getElementById('demo-img-right');
+          var tagL = document.getElementById('demo-tag-left');
+          var tagR = document.getElementById('demo-tag-right');
+          var handle = document.getElementById('demo-handle');
+          var cbar = document.getElementById('demo-colorbar');
+
+          function src(method, scene) { return DIR + method + '/' + method + '_' + scene + '.png'; }
+
+          function typeset(els) {
+            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise(els).catch(function () {});
+          }
+
+          function setActive(groupId, attr, value) {
+            document.querySelectorAll('#' + groupId + ' .demo-pill').forEach(function (b) {
+              var on = b.getAttribute(attr) === value;
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+          }
+
+          function render() {
+            imgL.src = src(state.left, state.scene);
+            imgR.src = src(state.right, state.scene);
+            imgL.alt = LABELS[state.left].replace(/\\\(|\\\)|\\mathbf|[{}^]/g, '') + ' depth (left)';
+            imgR.alt = LABELS[state.right].replace(/\\\(|\\\)|\\mathbf|[{}^]/g, '') + ' depth (right)';
+            cbar.src = DIR + 'colorbar/colorbar_' + state.scene + '.png';
+            tagL.innerHTML = LABELS[state.left];
+            tagR.innerHTML = LABELS[state.right];
+            typeset([tagL, tagR]);
+            setActive('demo-scenes', 'data-scene', state.scene);
+            setActive('demo-left', 'data-method', state.left);
+            setActive('demo-right', 'data-method', state.right);
+          }
+
+          function preload(scene) {
+            Object.keys(LABELS).forEach(function (m) { new Image().src = src(m, scene); });
+          }
+
+          function setPos(pct) {
+            state.pos = Math.max(0, Math.min(100, pct));
+            imgL.style.clipPath = 'inset(0 ' + (100 - state.pos) + '% 0 0)';
+            handle.style.left = state.pos + '%';
+            handle.setAttribute('aria-valuenow', Math.round(state.pos));
+          }
+
+          function posFromEvent(e) {
+            var r = compare.getBoundingClientRect();
+            return (e.clientX - r.left) / r.width * 100;
+          }
+
+          document.getElementById('demo-scenes').addEventListener('click', function (e) {
+            var b = e.target.closest('.demo-pill'); if (!b) return;
+            state.scene = b.getAttribute('data-scene'); render(); preload(state.scene);
+          });
+          ['left', 'right'].forEach(function (side) {
+            document.getElementById('demo-' + side).addEventListener('click', function (e) {
+              var b = e.target.closest('.demo-pill'); if (!b) return;
+              state[side] = b.getAttribute('data-method'); render();
+            });
+          });
+
+          var dragging = false;
+          compare.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            dragging = true;
+            compare.setPointerCapture(e.pointerId);
+            setPos(posFromEvent(e));
+          });
+          compare.addEventListener('pointermove', function (e) { if (dragging) setPos(posFromEvent(e)); });
+          ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+            compare.addEventListener(t, function () { dragging = false; });
+          });
+          handle.addEventListener('keydown', function (e) {
+            var step = e.shiftKey ? 10 : 2;
+            if (e.key === 'ArrowLeft') setPos(state.pos - step);
+            else if (e.key === 'ArrowRight') setPos(state.pos + step);
+            else if (e.key === 'Home') setPos(0);
+            else if (e.key === 'End') setPos(100);
+            else return;
+            e.preventDefault();
+          });
+
+          render();
+          setPos(50);
+          preload(state.scene);
+        })();
+      </script>
+    </div>
+  </section>
+
+  <!-- Pipeline -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method</h2>
+      <div class="figure-block">
+        <img src="static/images/pipeline.png" alt="Overall pipeline of D4: DfDD computes depth and confidence from the RAW image pair, which condition a lightweight ViT with frame-pair attention and a prompted depth decoder." loading="lazy">
+        <div class="content caption">
+          <p>
+            <b>Overall pipeline of \(\mathbf{D^4}\).</b>
+            We first feed the RAW image pair into DfDD to compute depth <i>&#7825;</i> and confidence <i>C</i>.
+            We fine-tune a pretrained DAv2-Tiny backbone (green) with several new modules (purple) that are tailored to encode DfDD's physical information and trained from scratch.
+            The network first takes in the defocused image pair and converts them into tokens, which are fed into the ViT encoder blocks (B0&ndash;B7) and averaged into a single branch after B2.
+            The frame-pair attention blocks (FP0, FP1) apply self-attention to the image tokens at corresponding locations to exchange blur information across the pair.
+            We condition FP0 and FP1 by converting DfDD's depth into blur sizes <i>&sigma;</i><sub>0</sub>, <i>&sigma;</i><sub>1</sub> for each image and encoding them into the token space, normalized by confidence.
+            We prompt the depth decoder with confidence-weighted metric depth from DfDD.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main results -->
+  <section class="section hero is-light">
+    <div class="container">
+      <h2 class="title is-3 has-text-centered">Results</h2>
+      <div class="columns is-centered">
+        <div class="column is-11">
+          <div class="result-item figure-block">
+            <img src="static/images/quant_infinigen.png" alt="Depth error versus depth on Infinigen, depth prediction histogram, and ablation results." loading="lazy">
+            <div class="content caption">
+              <p>
+                <b>Quantitative results across depth range</b> on synthetic Infinigen rooms (100 images).
+                (a) Our method (purple) has the lowest depth error among all types of methods.
+                The gray bar chart shows the pixel depth distribution in this test set.
+                (b) A histogram of depth predictions shows that most pixels fall within the 10% relative error range (white dashed line).
+                (c) Ablation studies. The ViT conditioning and frame-pair attention provide the largest gains.
+              </p>
+            </div>
+          </div>
+
+          <div class="result-item">
+            <div class="content table-caption">
+              <p><b>Quantitative results</b> on Hypersim, Infinigen, and ZEDD (validation set). The number of test images is given in parentheses. <b>Bold</b>: best; <u>underline</u>: second best.</p>
+            </div>
+            <div class="table-scroll">
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th rowspan="2"></th>
+                    <th rowspan="2" style="text-align:left">Method</th>
+                    <th colspan="3" class="span">Hypersim (200)</th>
+                    <th colspan="3" class="span">Infinigen (100)</th>
+                    <th colspan="3" class="span">ZEDD (50)</th>
+                    <th rowspan="2">Model<br>size (M)</th>
+                    <th rowspan="2">Inference<br>time (ms)</th>
+                  </tr>
+                  <tr class="sub">
+                    <th>AbsRel&darr;</th><th>&delta;<sub>1</sub>&uarr;</th><th>MAE (m)&darr;</th>
+                    <th>AbsRel&darr;</th><th>&delta;<sub>1</sub>&uarr;</th><th>MAE (m)&darr;</th>
+                    <th>AbsRel&darr;</th><th>&delta;<sub>1</sub>&uarr;</th><th>MAE (m)&darr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+<tr class="group-start"><th class="group" rowspan="5"><span>Monocular</span></th><td class="method">DAv2 metric (ViT-S)</td><td style="background:rgb(232,128,124)">0.413</td><td style="background:rgb(232,128,124)">0.132</td><td style="background:rgb(232,128,124)">2.419</td><td style="background:rgb(232,128,124)">0.394</td><td style="background:rgb(232,128,124)">0.060</td><td style="background:rgb(232,128,124)">1.584</td><td style="background:rgb(238,167,158)">0.314</td><td style="background:rgb(234,141,135)">0.325</td><td style="background:rgb(232,128,124)">1.255</td><td style="background:rgb(177,216,178)">24.8</td><td class="second" style="background:rgb(147,204,159)">19.4</td></tr>
+<tr><td class="method">UniDepthV2 (ViT-L)</td><td style="background:rgb(238,167,158)">0.314</td><td style="background:rgb(236,154,146)">0.542</td><td style="background:rgb(236,154,146)">1.538</td><td style="background:rgb(240,180,169)">0.168</td><td style="background:rgb(244,206,191)">0.796</td><td style="background:rgb(244,206,191)">0.630</td><td style="background:rgb(233,134,130)">0.328</td><td style="background:rgb(236,154,146)">0.381</td><td style="background:rgb(238,167,158)">1.025</td><td style="background:rgb(240,180,169)">353.8</td><td style="background:rgb(235,239,216)">42.5</td></tr>
+<tr><td class="method">UniK3D (ViT-L)</td><td style="background:rgb(236,154,146)">0.329</td><td style="background:rgb(238,167,158)">0.571</td><td style="background:rgb(234,141,135)">1.629</td><td style="background:rgb(236,154,146)">0.231</td><td style="background:rgb(236,154,146)">0.643</td><td style="background:rgb(236,154,146)">0.856</td><td style="background:rgb(233,134,130)">0.328</td><td style="background:rgb(238,167,158)">0.470</td><td style="background:rgb(236,154,146)">1.032</td><td style="background:rgb(238,167,158)">358.8</td><td style="background:rgb(250,245,225)">44.1</td></tr>
+<tr><td class="method">DA3 metric (ViT-L)</td><td style="background:rgb(235,239,216)">0.217</td><td style="background:rgb(240,180,169)">0.636</td><td style="background:rgb(246,219,203)">1.164</td><td style="background:rgb(246,219,203)">0.097</td><td style="background:rgb(235,239,216)">0.910</td><td style="background:rgb(221,233,206)">0.363</td><td style="background:rgb(244,206,191)">0.221</td><td style="background:rgb(246,219,203)">0.695</td><td style="background:rgb(246,219,203)">0.731</td><td style="background:rgb(242,193,180)">334.2</td><td style="background:rgb(206,227,197)">36.6</td></tr>
+<tr><td class="method">MoGe-3 (ViT-L)</td><td style="background:rgb(244,206,191)">0.269</td><td style="background:rgb(234,141,135)">0.246</td><td style="background:rgb(238,167,158)">1.439</td><td style="background:rgb(234,141,135)">0.286</td><td style="background:rgb(234,141,135)">0.200</td><td style="background:rgb(234,141,135)">1.116</td><td style="background:rgb(236,154,146)">0.327</td><td style="background:rgb(232,128,124)">0.314</td><td style="background:rgb(234,141,135)">1.117</td><td style="background:rgb(236,154,146)">370.3</td><td style="background:rgb(240,180,169)">537.0</td></tr>
+<tr class="group-start"><th class="group" rowspan="5"><span>Depth refinement</span></th><td class="method">OMNI-DC (v1.1)</td><td style="background:rgb(248,232,214)">0.255</td><td style="background:rgb(248,232,214)">0.772</td><td style="background:rgb(248,232,214)">1.016</td><td style="background:rgb(250,245,225)">0.090</td><td style="background:rgb(250,245,225)">0.899</td><td style="background:rgb(248,232,214)">0.394</td><td style="background:rgb(248,232,214)">0.167</td><td style="background:rgb(248,232,214)">0.804</td><td style="background:rgb(248,232,214)">0.698</td><td style="background:rgb(234,141,135)">420.7</td><td style="background:rgb(242,193,180)">380.0</td></tr>
+<tr><td class="method">Marigold-DC</td><td style="background:rgb(246,219,203)">0.258</td><td style="background:rgb(250,245,225)">0.774</td><td style="background:rgb(250,245,225)">0.977</td><td style="background:rgb(248,232,214)">0.093</td><td style="background:rgb(246,219,203)">0.881</td><td style="background:rgb(246,219,203)">0.395</td><td style="background:rgb(250,245,225)">0.156</td><td style="background:rgb(250,245,225)">0.820</td><td style="background:rgb(235,239,216)">0.668</td><td style="background:rgb(232,128,124)">1290.0</td><td style="background:rgb(236,154,146)">14168.7</td></tr>
+<tr><td class="method">PromptDA (ViT-S)</td><td style="background:rgb(242,193,180)">0.279</td><td style="background:rgb(242,193,180)">0.680</td><td style="background:rgb(242,193,180)">1.305</td><td style="background:rgb(244,206,191)">0.147</td><td style="background:rgb(240,180,169)">0.774</td><td style="background:rgb(240,180,169)">0.652</td><td style="background:rgb(246,219,203)">0.213</td><td style="background:rgb(244,206,191)">0.691</td><td style="background:rgb(240,180,169)">0.980</td><td style="background:rgb(191,221,187)">25.1</td><td style="background:rgb(221,233,206)">38.4</td></tr>
+<tr><td class="method">PriorDA (ViT-S)</td><td style="background:rgb(250,245,225)">0.237</td><td style="background:rgb(235,239,216)">0.796</td><td style="background:rgb(235,239,216)">0.930</td><td style="background:rgb(235,239,216)">0.085</td><td style="background:rgb(248,232,214)">0.889</td><td style="background:rgb(243,242,220)">0.381</td><td style="background:rgb(235,239,216)">0.139</td><td style="background:rgb(221,233,206)">0.837</td><td style="background:rgb(221,233,206)">0.613</td><td style="background:rgb(248,232,214)">49.6</td><td style="background:rgb(238,167,158)">778.8</td></tr>
+<tr><td class="method">LingBot-Depth</td><td style="background:rgb(206,227,197)">0.126</td><td style="background:rgb(206,227,197)">0.865</td><td style="background:rgb(206,227,197)">0.683</td><td style="background:rgb(206,227,197)">0.066</td><td style="background:rgb(221,233,206)">0.919</td><td style="background:rgb(191,221,187)">0.268</td><td style="background:rgb(221,233,206)">0.135</td><td style="background:rgb(235,239,216)">0.836</td><td style="background:rgb(250,245,225)">0.669</td><td style="background:rgb(244,206,191)">321.2</td><td style="background:rgb(246,219,203)">107.7</td></tr>
+<tr class="group-start"><th class="group" rowspan="9"><span>Defocus-based</span></th><td class="method">Focal Split (&rho; = 0.2)</td><td style="background:rgb(177,216,178)">0.089</td><td style="background:rgb(177,216,178)">0.933</td><td style="background:rgb(147,204,159)">0.410</td><td style="background:rgb(162,210,168)">0.042</td><td style="background:rgb(162,210,168)">0.988</td><td style="background:rgb(162,210,168)">0.161</td><td style="background:rgb(191,221,187)">0.113</td><td style="background:rgb(177,216,178)">0.900</td><td style="background:rgb(147,204,159)">0.381</td><td class="best" style="background:rgb(125,195,145)">N/A</td><td class="best" style="background:rgb(125,195,145)">3.3</td></tr>
+<tr><td class="method">Focal Split (&rho; = 1.0)</td><td style="background:rgb(240,180,169)">0.306</td><td style="background:rgb(244,206,191)">0.686</td><td style="background:rgb(240,180,169)">1.320</td><td style="background:rgb(242,193,180)">0.163</td><td style="background:rgb(238,167,158)">0.762</td><td style="background:rgb(238,167,158)">0.682</td><td style="background:rgb(242,193,180)">0.228</td><td style="background:rgb(240,180,169)">0.674</td><td style="background:rgb(242,193,180)">0.956</td><td class="best" style="background:rgb(125,195,145)">N/A</td><td class="best" style="background:rgb(125,195,145)">3.3</td></tr>
+<tr><td class="method">Blurry-Edges (sparse)</td><td style="background:rgb(221,233,206)">0.159</td><td style="background:rgb(221,233,206)">0.851</td><td style="background:rgb(221,233,206)">0.750</td><td style="background:rgb(221,233,206)">0.081</td><td style="background:rgb(206,227,197)">0.925</td><td style="background:rgb(243,242,220)">0.381</td><td style="background:rgb(206,227,197)">0.118</td><td style="background:rgb(206,227,197)">0.845</td><td style="background:rgb(206,227,197)">0.551</td><td class="second" style="background:rgb(147,204,159)">8.3</td><td style="background:rgb(234,141,135)">61815.7</td></tr>
+<tr><td class="method">Blurry-Edges (dense)</td><td style="background:rgb(234,141,135)">0.343</td><td style="background:rgb(246,219,203)">0.701</td><td style="background:rgb(244,206,191)">1.181</td><td style="background:rgb(238,167,158)">0.176</td><td style="background:rgb(242,193,180)">0.789</td><td style="background:rgb(242,193,180)">0.632</td><td style="background:rgb(240,180,169)">0.276</td><td style="background:rgb(242,193,180)">0.677</td><td style="background:rgb(244,206,191)">0.833</td><td style="background:rgb(221,233,206)">39.4</td><td style="background:rgb(232,128,124)">62445.6</td></tr>
+<tr><td class="method">FOSSA (ViT-S)</td><td style="background:rgb(191,221,187)">0.091</td><td style="background:rgb(191,221,187)">0.924</td><td style="background:rgb(191,221,187)">0.572</td><td style="background:rgb(177,216,178)">0.057</td><td style="background:rgb(191,221,187)">0.982</td><td style="background:rgb(177,216,178)">0.260</td><td style="background:rgb(177,216,178)">0.103</td><td style="background:rgb(191,221,187)">0.881</td><td style="background:rgb(191,221,187)">0.496</td><td style="background:rgb(243,242,220)">42.5</td><td style="background:rgb(248,232,214)">63.1</td></tr>
+<tr><td class="method">FOSSA (ViT-B)</td><td style="background:rgb(162,210,168)">0.085</td><td style="background:rgb(162,210,168)">0.948</td><td style="background:rgb(177,216,178)">0.544</td><td style="background:rgb(191,221,187)">0.062</td><td style="background:rgb(177,216,178)">0.986</td><td style="background:rgb(206,227,197)">0.292</td><td style="background:rgb(155,207,164)">0.102</td><td style="background:rgb(147,204,159)">0.906</td><td style="background:rgb(177,216,178)">0.489</td><td style="background:rgb(246,219,203)">168.4</td><td style="background:rgb(244,206,191)">168.1</td></tr>
+<tr><td class="method">FOSSA (2-stack, ViT-S)</td><td style="background:rgb(147,204,159)">0.063</td><td style="background:rgb(147,204,159)">0.957</td><td style="background:rgb(162,210,168)">0.431</td><td class="second" style="background:rgb(147,204,159)">0.030</td><td class="best" style="background:rgb(125,195,145)">0.998</td><td style="background:rgb(147,204,159)">0.130</td><td style="background:rgb(155,207,164)">0.102</td><td style="background:rgb(162,210,168)">0.903</td><td style="background:rgb(162,210,168)">0.426</td><td style="background:rgb(243,242,220)">42.5</td><td style="background:rgb(191,221,187)">35.3</td></tr>
+<tr class="ours"><td class="method">Ours (ViT-S)</td><td class="second" style="background:rgb(133,198,149)">0.046</td><td class="second" style="background:rgb(133,198,149)">0.969</td><td class="second" style="background:rgb(133,198,149)">0.271</td><td class="best" style="background:rgb(125,195,145)">0.022</td><td class="best" style="background:rgb(125,195,145)">0.998</td><td class="best" style="background:rgb(118,192,140)">0.089</td><td class="best" style="background:rgb(118,192,140)">0.052</td><td class="best" style="background:rgb(118,192,140)">0.975</td><td class="best" style="background:rgb(118,192,140)">0.215</td><td style="background:rgb(206,227,197)">32.0</td><td style="background:rgb(177,216,178)">32.4</td></tr>
+<tr class="ours"><td class="method">Ours (ViT-Tiny)</td><td class="best" style="background:rgb(118,192,140)">0.038</td><td class="best" style="background:rgb(118,192,140)">0.972</td><td class="best" style="background:rgb(118,192,140)">0.198</td><td class="best" style="background:rgb(125,195,145)">0.022</td><td class="second" style="background:rgb(147,204,159)">0.996</td><td class="second" style="background:rgb(133,198,149)">0.090</td><td class="second" style="background:rgb(133,198,149)">0.058</td><td class="second" style="background:rgb(133,198,149)">0.970</td><td class="second" style="background:rgb(133,198,149)">0.229</td><td style="background:rgb(162,210,168)">23.6</td><td style="background:rgb(162,210,168)">27.3</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="result-item figure-block results-stack">
+          <img src="static/images/results_hypersim.jpg" alt="Qualitative depth results on Hypersim." loading="lazy">
+          <img src="static/images/results_infinigen.jpg" alt="Qualitative depth results on Infinigen." loading="lazy">
+          <img src="static/images/results_zedd.jpg" alt="Qualitative depth results on the real-world ZEDD dataset." loading="lazy">
+          <div class="content caption">
+            <p>
+              <b>Qualitative results</b> on Hypersim, Infinigen, and ZEDD.
+              Our method shows accurate depth in challenging cases such as small plants (Hypersim), dim regions with low contrast (Infinigen), and real-world data (ZEDD).
+            </p>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title">BibTeX</h2>
+      <!-- TODO: restore the BibTeX block (with copy button) once the paper is on arXiv -->
+      <p>Coming soon.</p>
+    </div>
+  </section>
+
+  <!-- Acknowledgements -->
+  <section class="section" id="Acknowledgements">
+    <div class="container is-max-desktop content">
+      <h2 class="title">Acknowledgements</h2>
+      <p class="has-text-justified">
+        We gratefully acknowledge the support of the <a href="https://skai-institute.org" target="_blank">NSF-Simons AI Institute for the Sky (SkAI)</a>
+        via grants NSF AST-2421845 and <a href="https://www.simonsfoundation.org" target="_blank">Simons Foundation</a> MPS-AI-00010513.
+        Praneeth Chakravarthula is supported by a DARPA Disruptive Idea Award seed grant on neuro-symbolic systems.
+        Qi Guo is supported by the National Science Foundation (NSF) under grants No. 2431505 and 2544069.
+        The authors would like to thank <a href="https://zuoym15.github.io/" target="_blank">Yiming Zuo</a> for help with the ZEDD data, <a href="https://www.weixu.net/" target="_blank">Wei Xu</a> for help with the Blurry-Edges evaluation, and <a href="https://lanpokn.github.io/" target="_blank">Haiqian Han</a> for helpful discussions.
+      </p>
+    </div>
+  </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
