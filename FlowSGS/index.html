@@ -100,7 +100,7 @@
             <img src="images/flowsgs_teaser.png" alt="Overview of the FlowSGS sampler and its sampling trajectories"
               style="flex: 2.544 1 0; min-width: 0; width: 100%; height: auto;">
             <img src="images/flowsgs_tradeoff.png" alt="LPIPS versus sampling time for motion deblurring"
-              style="flex: 1.051 1 0; min-width: 0; width: 100%; height: auto;">
+              style="flex: 1.076 1 0; min-width: 0; width: 100%; height: auto;">
           </div>
           <figcaption style="font-size: 1rem; color: #555; margin-top: 0.5em;">
             <b>A high-level overview of <span class="dnerf">FlowSGS</span>, a principled posterior sampler using flow
@@ -110,7 +110,7 @@
             dynamics as appropriate to the problem, and the latter involves solving a reverse-time SDE using a
             pretrained flow prior.
             (b) Our method achieves high efficiency with flow priors, here averaged across 100 samples of motion
-            deblurring.
+            deblurring (error bars show standard deviations across test images).
           </figcaption>
         </figure>
       </div>
@@ -135,8 +135,9 @@
               sampling and annealing steps, theoretically grounded in the Stochastic Interpolants (SI) framework.
               Using a novel timestep correction and accelerated warm-up with one-step flow models, our method is faster
               and more accurate than the state of the art across a range of imaging problems.
-              We demonstrate the first use of flow-based samplers for a nonlinear inverse problem (Fourier phase
-              retrieval) and apply one-step flow models to principled Bayesian inverse imaging.
+              We demonstrate flow-based posterior samplers for a nonlinear imaging inverse problem (Fourier phase
+              retrieval) and apply one-step flow models to accelerate the warm-up of principled Bayesian inverse
+              imaging.
             </p>
           </div>
         </div>
@@ -157,6 +158,7 @@
           <b>Results on a toy compressed-sensing problem with an analytically available Gaussian posterior.</b>
           We show the mean image (row 1) and pixel-wise standard deviations (row 2) for the Gaussian posteriors.
           Our method estimates an accurate posterior with the lowest KL divergence compared to the true posterior.
+          Ablations on this toy problem are shown in the paper.
         </figcaption>
       </figure>
     </div>
@@ -196,6 +198,7 @@
           With each method, we draw 512 samples and classify them into two modes.
           We compute the mean image using the top 25% images for each mode, and show the histograms for a pixel in the
           red channel (marked by red dots).
+          Metrics without oracle selection are reported in the paper.
         </figcaption>
       </figure>
     </div>
@@ -214,7 +217,7 @@
           <img src="images/flowsgs_ablation.png" alt="Motion deblurring results when ablating each intervention"
             style="flex: 1.115 1 0; min-width: 0; width: 100%; height: auto;">
           <img src="images/flowsgs_steps.png" alt="LPIPS versus number of discretization steps"
-            style="flex: 1.046 1 0; min-width: 0; width: 100%; height: auto;">
+            style="flex: 1.042 1 0; min-width: 0; width: 100%; height: auto;">
         </div>
         <figcaption style="font-size: 1rem; color: #555; margin-top: 0.5em;">
           <b>Timestep-correction and one-step flow models enable efficient sampling.</b>
@@ -222,10 +225,10 @@
           error.
           (b) Ablating our interventions decreases image quality on motion deblurring. See ground truth in the linear
           inverse problem results above.
-          (c) Removing the timestep correction (dashed purple) limits reconstruction performance for lower
+          (c) Removing the timestep correction (dotted purple) limits reconstruction performance for lower
           discretization step counts <i>N</i>.
-          For small <i>N</i>, the timestep correction improvement (dashed purple to purple) is on the same order as the
-          diffusion-to-flow improvement (blue to dashed purple).
+          The correction also improves PnP-DM more (solid blue to dashed blue), which remains worse than
+          <span class="dnerf">FlowSGS</span> at every <i>N</i>.
           All experiments here are done with motion deblurring, averaged over 100 test samples (error bars show standard
           deviations).
         </figcaption>
